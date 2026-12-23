@@ -66,3 +66,7 @@ Claude Code, Codex veya Cursor gibi bir yapay zekâ ajanının, şirketinizin AP
 - Belirtecinizi bir şifre gibi saklayın. Başkasının eline geçerse Profil sayfanızdan iptal edin.
 - Yeni API anahtarı, yalnızca sizin okuyabileceğiniz bir dosyaya kaydedilir. Ajana anahtarın kendisi değil, dosyanın yolu iletilir.
 - Belirteç yalnızca yukarıdaki araçların ihtiyaç duyduğu işlemlere izin verir. Ödemelere, kullanıcılara ve şirket ayarlarına erişemez.
+
+## Lisans
+
+[MIT](LICENSE)
