@@ -30,7 +30,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 PANEL_URL = os.environ.get("GLASSHOUSE_PANEL_URL", "https://panel.glasshouse.com.tr").rstrip("/")
 KEY_DIR = Path(os.environ.get("GLASSHOUSE_KEY_DIR", "~/.glasshouse/keys")).expanduser()
 
@@ -76,7 +76,7 @@ def call(method: str, path: str, *, params: dict[str, Any] | None = None, body: 
         raise ToolError("The access token is not valid. It may have expired. Create a new one on the Profile page.")
     if detail == "consent required":
         raise ToolError("Please sign in to the panel once and accept the updated legal texts.")
-    raise ToolError(f"The panel refused the request (HTTP {response.status_code}): {detail}")
+    raise ToolError(f"The panel refused the request (HTTP {response.status_code}). {detail}")
 
 
 def segment(value: str) -> str:
@@ -160,20 +160,22 @@ def create_api_key(
             )
             file.write(call("POST", "/keys/reveal", body={"reveal_token": created["reveal_token"]})["key"] + "\n")
         saved = True
-    except (ToolError, OSError) as error:
-        if not created:
+    except (ToolError, OSError, LookupError, TypeError) as error:
+        expected = isinstance(error, (ToolError, OSError))
+        if not created and expected:
             raise
+        key_id = created.get("key_id") if isinstance(created, dict) else None
         raise ToolError(
-            f"The key {name} ({created['key_id']}) was created but could not be saved. "
-            f"Delete it and create a new one. {error}"
+            f"The key {name} ({key_id or 'find its id with list_api_keys'}) was created but could not be saved. "
+            f"Delete it and create a new one. {error if expected else 'The panel gave an incomplete answer.'}"
         ) from None
     finally:
         if not saved:
             path.unlink(missing_ok=True)
     return {
-        "key_id": created["key_id"],
+        "key_id": created.get("key_id"),
         "name": name,
-        "expires_at": created["expires_at"],
+        "expires_at": created.get("expires_at"),
         "saved_to": str(path),
     }
 
